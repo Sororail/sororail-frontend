@@ -20,7 +20,7 @@ const ADDR = "CAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAI";
 describe("Address", () => {
   it("shows a shortened address for sighted users", () => {
     render(<Address value={ADDR} />);
-    expect(screen.getByText(/CAAAAA.*AAAAI/)).toBeTruthy();
+    expect(screen.getByText("CAAAAA…AAAAAI")).toBeTruthy();
   });
 
   it("includes the full address for screen readers", () => {
