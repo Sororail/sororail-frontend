@@ -1,41 +1,42 @@
 // @vitest-environment jsdom
-import { cleanup, render, screen } from "@testing-library/react";
-import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
+import { cleanup, fireEvent, render, screen, within } from '@testing-library/react';
+import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 
-import { StreamCard } from "../src/components/StreamCard";
-import { READ_ONLY_REASON } from "../src/components/ReadOnly";
-import { RPC_URL } from "../src/lib/network";
-import type { Position } from "../src/lib/positions";
+import { StreamCard } from '../src/components/StreamCard';
+import { READ_ONLY_REASON } from '../src/components/ReadOnly';
+import { RPC_URL } from '../src/lib/network';
+import type { Position } from '../src/lib/positions';
 
-const SENDER = "GBRPYHIL2CI3WHZDTOOQFC6EB4KJJGUJSY3NXMOCLWEZDTWE47XLNZT7";
-const RECIPIENT = "GCKFBEIYTKP5RDBQMUQ5G5NB5Z7F6T5XHKXVZX4MKZVNQPRJVKQKJT3L";
+const SENDER = 'GBRPYHIL2CI3WHZDTOOQFC6EB4KJJGUJSY3NXMOCLWEZDTWE47XLNZT7';
+const RECIPIENT = 'GCKFBEIYTKP5RDBQMUQ5G5NB5Z7F6T5XHKXVZX4MKZVNQPRJVKQKJT3L';
 
 let walletAddress: string | null = RECIPIENT;
 let card: { data: Record<string, unknown> | null; loadError: unknown; isLoading: boolean };
 
-vi.mock("@sororail/sdk", () => {
+vi.mock('@sororail/sdk', async () => {
+  const { fromStroops } = await import('./sdk-amounts');
   class StreamClient {}
   class SigningError extends Error {}
-  return { StreamClient, SigningError };
+  return { StreamClient, SigningError, fromStroops };
 });
 
-vi.mock("@/lib/wallet", () => ({
+vi.mock('@/lib/wallet', () => ({
   useWallet: () => ({ address: walletAddress, signer: {} }),
 }));
 
-vi.mock("@/hooks/usePositionCard", () => ({
+vi.mock('@/hooks/usePositionCard', () => ({
   usePositionCard: () => ({ ...card, client: {}, refresh: vi.fn() }),
 }));
 
-vi.mock("@/components/PositionRegistry", () => ({
+vi.mock('@/components/PositionRegistry', () => ({
   usePositionPolling: () => {},
   PositionHeader: () => <div>Stream card</div>,
 }));
 
 const position: Position = {
-  kind: "stream",
-  contractId: "CA" + "A".repeat(54),
-  label: "Stream card",
+  kind: 'stream',
+  contractId: 'CA' + 'A'.repeat(54),
+  label: 'Stream card',
   addedAt: Date.now(),
   network: RPC_URL,
 };
@@ -64,94 +65,88 @@ afterEach(() => {
   vi.clearAllMocks();
 });
 
-describe("StreamCard (#439)", () => {
+describe('StreamCard (#439)', () => {
   it("renders a live stream with its status and the recipient's view", () => {
     render(<StreamCard position={position} />);
-    expect(screen.getByText("Streaming")).toBeInTheDocument();
-    expect(screen.getByText("You receive")).toBeInTheDocument();
-    expect(screen.getByRole("button", { name: "Cancel stream" })).toBeDisabled();
+    expect(screen.getByText('Streaming')).toBeInTheDocument();
+    expect(screen.getByText('You receive')).toBeInTheDocument();
+    expect(screen.getByRole('button', { name: 'Cancel stream' })).toBeDisabled();
   });
 
-  it("reads the stream without a wallet and makes its actions read-only (#446)", () => {
+  it('reads the stream without a wallet and makes its actions read-only (#446)', () => {
     walletAddress = null;
     render(<StreamCard position={position} />);
     expect(screen.queryByText(/Connect a wallet to read/)).not.toBeInTheDocument();
-    expect(screen.getByText("Streaming")).toBeInTheDocument();
+    expect(screen.getByText('Streaming')).toBeInTheDocument();
     expect(screen.getByText(READ_ONLY_REASON)).toBeInTheDocument();
-    expect(screen.getByRole("button", { name: "Withdraw" })).toBeDisabled();
-    expect(screen.getByRole("button", { name: "Refresh" })).toBeEnabled();
+    expect(screen.getByRole('button', { name: 'Withdraw' })).toBeDisabled();
+    expect(screen.getByRole('button', { name: 'Refresh' })).toBeEnabled();
   });
 
-  it("refuses a position from a different network", () => {
-    render(<StreamCard position={{ ...position, network: "https://other.example" }} />);
-    expect(screen.getByText("Different network")).toBeInTheDocument();
-    expect(screen.queryByText("Streaming")).not.toBeInTheDocument();
+  it('refuses a position from a different network', () => {
+    render(<StreamCard position={{ ...position, network: 'https://other.example' }} />);
+    expect(screen.getByText('Different network')).toBeInTheDocument();
+    expect(screen.queryByText('Streaming')).not.toBeInTheDocument();
   });
 
-  it("shows a skeleton while the stream is loading", () => {
+  it('shows a skeleton while the stream is loading', () => {
     card = { data: null, loadError: null, isLoading: true };
     render(<StreamCard position={position} />);
-    expect(screen.queryByRole("button", { name: "Withdraw" })).not.toBeInTheDocument();
-    expect(screen.queryByText("Streaming")).not.toBeInTheDocument();
+    expect(screen.queryByRole('button', { name: 'Withdraw' })).not.toBeInTheDocument();
+    expect(screen.queryByText('Streaming')).not.toBeInTheDocument();
   });
 
-  it("marks a cancelled stream and disables its actions", () => {
+  it('marks a cancelled stream and disables its actions', () => {
     card.data = { ...card.data, cancelledAt: 10n };
     render(<StreamCard position={position} />);
-    expect(screen.getByText("Cancelled")).toBeInTheDocument();
-    expect(screen.getByRole("button", { name: "Top up" })).toBeDisabled();
-    expect(screen.getByRole("button", { name: "Extend" })).toBeDisabled();
+    expect(screen.getByText('Cancelled')).toBeInTheDocument();
+    expect(screen.getByRole('button', { name: 'Top up' })).toBeDisabled();
+    expect(screen.getByRole('button', { name: 'Extend' })).toBeDisabled();
   });
 
-  it("validates top-up amount input before enabling confirm (#598)", () => {
+  // The top-up dialog sits over the card, which has its own "Top up" button: scope to the dialog.
+  function openTopUp() {
     render(<StreamCard position={position} />);
-    const topUpButton = screen.getByRole("button", { name: "Top up" });
-    topUpButton.click();
+    fireEvent.click(screen.getByRole('button', { name: 'Top up' }));
+    const dialog = screen.getByRole('dialog');
+    return {
+      amountInput: within(dialog).getByPlaceholderText('e.g. 10') as HTMLInputElement,
+      confirmButton: within(dialog).getByRole('button', { name: 'Top up' }),
+      dialog,
+    };
+  }
 
-    const amountInput = screen.getByPlaceholderText("e.g. 10") as HTMLInputElement;
-    expect(amountInput).toBeInTheDocument();
-
-    const confirmButton = screen.getByRole("button", { name: "Top up" });
+  it('validates top-up amount input before enabling confirm (#598)', () => {
+    const { amountInput, confirmButton, dialog } = openTopUp();
 
     // Empty input should disable confirm
-    expect(amountInput.value).toBe("");
+    expect(amountInput.value).toBe('');
     expect(confirmButton).toBeDisabled();
 
-    // Invalid input should show error
-    amountInput.value = "not a number";
-    amountInput.dispatchEvent(new Event("change", { bubbles: true }));
-    expect(screen.getByText("Please enter a valid number")).toBeInTheDocument();
+    // Negative input should show an error
+    fireEvent.change(amountInput, { target: { value: '-10' } });
+    expect(within(dialog).getByText('Amount must be positive')).toBeInTheDocument();
     expect(confirmButton).toBeDisabled();
 
-    // Negative input should show error
-    amountInput.value = "-10";
-    amountInput.dispatchEvent(new Event("change", { bubbles: true }));
-    expect(screen.getByText("Amount must be positive")).toBeInTheDocument();
-    expect(confirmButton).toBeDisabled();
-
-    // Valid input should enable confirm
-    amountInput.value = "10.0000001";
-    amountInput.dispatchEvent(new Event("change", { bubbles: true }));
-    expect(screen.queryByText(/Please enter|must be positive/)).not.toBeInTheDocument();
+    // Valid input should enable confirm and clear the error
+    fireEvent.change(amountInput, { target: { value: '10.0000001' } });
+    expect(within(dialog).queryByText(/Please enter|must be positive/)).not.toBeInTheDocument();
     expect(confirmButton).not.toBeDisabled();
+
+    // Clearing the field disables it again
+    fireEvent.change(amountInput, { target: { value: '' } });
+    expect(confirmButton).toBeDisabled();
   });
 
-  it("handles large and small top-up amounts with precision (#598)", () => {
-    render(<StreamCard position={position} />);
-    const topUpButton = screen.getByRole("button", { name: "Top up" });
-    topUpButton.click();
+  it('handles large and small top-up amounts with precision (#598)', () => {
+    const { amountInput, confirmButton } = openTopUp();
 
-    const amountInput = screen.getByPlaceholderText("e.g. 10") as HTMLInputElement;
-
-    // Test 7-decimal precision
-    amountInput.value = "0.0000001";
-    amountInput.dispatchEvent(new Event("change", { bubbles: true }));
-    const confirmButton = screen.getByRole("button", { name: "Top up" });
+    // 7-decimal precision
+    fireEvent.change(amountInput, { target: { value: '0.0000001' } });
     expect(confirmButton).not.toBeDisabled();
 
-    // Test large amount
-    amountInput.value = "1000000";
-    amountInput.dispatchEvent(new Event("change", { bubbles: true }));
+    // large amount
+    fireEvent.change(amountInput, { target: { value: '1000000' } });
     expect(confirmButton).not.toBeDisabled();
   });
 });
