@@ -111,7 +111,7 @@ describe("WalletProvider connect and disconnect flows (#279)", () => {
     expect(getState().address).toBeNull();
     expect(getState().connecting).toBe(false);
     expect(getState().error).toBeInstanceOf(Error);
-    expect(getState().error?.message).toContain("wallet");
+    expect(getState().error?.message).toBe("User rejected");
   });
 
   it("clears address after disconnect()", async () => {

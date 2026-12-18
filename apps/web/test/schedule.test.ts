@@ -196,9 +196,9 @@ describe("WhenLabel (#284)", () => {
     const future = renderWhen(at + 3_600n, at);
     const past = renderWhen(at - 3_600n, at);
 
-    const absolute = formatDateTime(at);
     const absoluteFuture = formatDateTime(at + 3_600n);
+    const absolutePast = formatDateTime(at - 3_600n);
     expect(future).toContain(`title="${absoluteFuture}"`);
-    expect(past).toContain(`title="${absolute}"`);
+    expect(past).toContain(`title="${absolutePast}"`);
   });
 });

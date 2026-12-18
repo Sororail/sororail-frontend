@@ -247,7 +247,8 @@ describe("restorePosition (#271)", () => {
 });
 
 describe("looksLikeContractId (#275)", () => {
-  const VALID_CONTRACT_ID = "CABCDEFGHIJKLMNOPQRSTUVWXYZ234567ABCDEFGHIJKLMNOPQRSTUV";
+  // A real strkey: looksLikeContractId verifies the CRC16 checksum, so a made-up 56-character id is rejected.
+  const VALID_CONTRACT_ID = OTHER_CONTRACT_ID;
 
   it("returns true for a valid 56-character C-prefixed strkey", () => {
     expect(looksLikeContractId(VALID_CONTRACT_ID)).toBe(true);
