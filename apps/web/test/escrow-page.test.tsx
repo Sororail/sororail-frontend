@@ -40,14 +40,14 @@ let escrow: {
 // Only the pieces the page actually touches are replaced. The SDK has no
 // build artifact in the test environment, so it is mocked like the other
 // page tests do; `formatAmount` is included because `Money` renders with it.
-vi.mock("@sororail/sdk", () => {
+vi.mock("@sororail/sdk", async (importOriginal) => {
+  const actual = await importOriginal<typeof import("@sororail/sdk")>();
   class EscrowClient {}
   class SigningError extends Error {}
   const terminalStates = ["Released", "Refunded", "Resolved"];
   const isTerminalEscrowState = (state: string) =>
     terminalStates.includes(state);
-  const formatAmount = (value: unknown) => String(value);
-  return { EscrowClient, SigningError, isTerminalEscrowState, formatAmount };
+  return { ...actual, EscrowClient, SigningError, isTerminalEscrowState };
 });
 
 vi.mock("@/lib/wallet", () => ({

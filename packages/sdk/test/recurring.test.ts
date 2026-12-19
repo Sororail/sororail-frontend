@@ -153,7 +153,7 @@ describe("RecurringClient.nextChargeableAt", () => {
     const result = await new RecurringClient(clientOptions).nextChargeableAt();
     expect(typeof result).toBe("bigint");
     expect(result).toBe(timestamp);
-    expect(rpc.getAccount).toHaveBeenCalledWith(PAYER);
+    expect(rpc.getAccount).not.toHaveBeenCalled();
     expect(rpc.simulateTransaction).toHaveBeenCalledTimes(1);
   });
 
@@ -193,7 +193,7 @@ describe("RecurringClient.remainingPeriods", () => {
     rpc.simulateTransaction.mockResolvedValue(simulation(xdr.ScVal.scvVoid()));
     const result = await new RecurringClient(clientOptions).remainingPeriods();
     expect(result).toBeNull();
-    expect(rpc.getAccount).toHaveBeenCalledWith(PAYER);
+    expect(rpc.getAccount).not.toHaveBeenCalled();
     expect(rpc.simulateTransaction).toHaveBeenCalledTimes(1);
   });
 
@@ -207,7 +207,7 @@ describe("RecurringClient.remainingPeriods", () => {
   it.each([
     ["1 (minimum cap)", 1],
     ["12 (monthly for a year)", 12],
-    ["Number.MAX_SAFE_INTEGER", Number.MAX_SAFE_INTEGER],
+    ["4294967295 (u32 max)", 4294967295],
   ] as const)("decodes a present Option as a number — %s", async (_label, periods) => {
     rpc.simulateTransaction.mockResolvedValue(
       simulation(nativeToScVal(periods, { type: "u32" })),
@@ -296,7 +296,7 @@ describe("RecurringClient.get", () => {
         pausedAt: null,
       });
 
-      expect(rpc.getAccount).toHaveBeenCalledWith(PAYER);
+      expect(rpc.getAccount).not.toHaveBeenCalled();
       expect(rpc.simulateTransaction).toHaveBeenCalledTimes(1);
     },
   );
