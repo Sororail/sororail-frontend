@@ -1,3 +1,4 @@
+// @vitest-environment jsdom
 import { ContractError, ErrorCode, type ErrorCodeName } from "@sororail/sdk";
 import { describe, expect, it } from "vitest";
 
@@ -5,12 +6,16 @@ import { RECOVERY, recoveryFor } from "../src/lib/recovery";
 
 describe("recoveryFor", () => {
   it("returns recovery text for a ContractError with a known code", () => {
-    const error = new ContractError("NotInitialized", "Contract not initialized");
+    const error = new ContractError(
+      ErrorCode.NotInitialized,
+      "NotInitialized",
+      "Contract not initialized",
+    );
     expect(recoveryFor(error)).toBe(RECOVERY.NotInitialized);
   });
 
   it("returns null for a ContractError with Unknown variant", () => {
-    const error = new ContractError("Unknown", "Unknown error");
+    const error = new ContractError(999, "Unknown", "Unknown error");
     expect(recoveryFor(error)).toBeNull();
   });
 
@@ -27,7 +32,7 @@ describe("recoveryFor", () => {
       (code) => code !== "Unknown",
     );
     for (const code of knownCodes) {
-      const error = new ContractError(code, `${code} error`);
+      const error = new ContractError(ErrorCode[code], code, `${code} error`);
       const result = recoveryFor(error);
       expect(result).toBeDefined();
       expect(typeof result).toBe("string");

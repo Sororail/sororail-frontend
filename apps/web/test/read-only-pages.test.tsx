@@ -36,14 +36,14 @@ const data = (): unknown => {
   return { depositor: A, beneficiary: B, arbiter: null, token: TOKEN, amount: 1_000_000_000n, deadline: now() + 100_000n, state: "Funded" };
 };
 
-vi.mock("@sororail/sdk", () => {
+vi.mock("@sororail/sdk", async (importOriginal) => {
+  const actual = await importOriginal<typeof import("@sororail/sdk")>();
   class StreamClient {}
   class VestingClient {}
   class EscrowClient {}
   class SigningError extends Error {}
-  const formatAmount = (value: unknown) => String(value);
   const isTerminalEscrowState = (state: string) => ["Released", "Refunded", "Resolved"].includes(state);
-  return { StreamClient, VestingClient, EscrowClient, SigningError, formatAmount, isTerminalEscrowState };
+  return { ...actual, StreamClient, VestingClient, EscrowClient, SigningError, isTerminalEscrowState };
 });
 
 vi.mock("@/lib/wallet", () => ({

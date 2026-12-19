@@ -350,9 +350,8 @@ export function StreamCard({
                     value: (
                       <div>
                         <input
-                          type="number"
-                          min="0"
-                          step="0.0000001"
+                          type="text"
+                          inputMode="decimal"
                           placeholder="e.g. 10"
                           value={topUpAmount}
                           onChange={(e) => {
