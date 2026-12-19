@@ -14,11 +14,11 @@ let walletAddress: string | null = BENEFICIARY;
 let card: { data: Record<string, unknown> | null; loadError: unknown; isLoading: boolean };
 let tokenMetadataState: Record<string, unknown> = { status: "idle" };
 
-vi.mock("@sororail/sdk", () => {
+vi.mock("@sororail/sdk", async (importOriginal) => {
+  const actual = await importOriginal<typeof import("@sororail/sdk")>();
   class VestingClient {}
   class SigningError extends Error {}
-  const formatAmount = (value: unknown) => String(value);
-  return { VestingClient, SigningError, formatAmount };
+  return { ...actual, VestingClient, SigningError };
 });
 
 vi.mock("@/lib/wallet", () => ({
@@ -112,9 +112,14 @@ describe("GrantCard (#439)", () => {
       status: "ready",
       metadata: { symbol: "USDC", name: "USD Coin", decimals: 6 },
     };
-    card.data = { ...card.data, total: 1_500_000n, claimed: 250_000n };
+    card.data = {
+      ...card.data,
+      token: "C" + "A".repeat(55),
+      total: 1_500_000n,
+      claimed: 250_000n,
+    };
     render(<GrantCard position={position} />);
     expect(screen.getAllByText("USDC").length).toBeGreaterThan(0);
-    expect(screen.getByText("1.500000")).toBeInTheDocument();
+    expect(screen.getByText("1.5")).toBeInTheDocument();
   });
 });

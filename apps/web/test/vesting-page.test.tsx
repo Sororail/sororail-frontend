@@ -48,11 +48,11 @@ let grant: {
   revokedAt: bigint | null;
 };
 
-vi.mock("@sororail/sdk", () => {
+vi.mock("@sororail/sdk", async (importOriginal) => {
+  const actual = await importOriginal<typeof import("@sororail/sdk")>();
   class VestingClient {}
   class SigningError extends Error {}
-  const formatAmount = (value: unknown) => String(value);
-  return { VestingClient, SigningError, formatAmount };
+  return { ...actual, VestingClient, SigningError };
 });
 
 vi.mock("@/lib/wallet", () => ({

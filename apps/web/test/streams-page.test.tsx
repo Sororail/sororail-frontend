@@ -29,10 +29,11 @@ function makeCall() {
 
 let stream: Record<string, unknown>;
 
-vi.mock("@sororail/sdk", () => {
+vi.mock("@sororail/sdk", async (importOriginal) => {
+  const actual = await importOriginal<typeof import("@sororail/sdk")>();
   class StreamClient {}
   class SigningError extends Error {}
-  return { StreamClient, SigningError };
+  return { ...actual, StreamClient, SigningError };
 });
 
 let walletAddress: string = RECIPIENT;
@@ -119,6 +120,10 @@ describe("streams page withdraw amount validation", () => {
 });
 
 describe("streams page cancel confirmation", () => {
+  beforeEach(() => {
+    walletAddress = SENDER;
+  });
+
   it("does not cancel immediately -- it opens the Confirm dialog first", async () => {
     const user = userEvent.setup();
     render(<StreamsPage />);
