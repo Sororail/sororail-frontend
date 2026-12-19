@@ -45,6 +45,30 @@ export function optionU64(value: bigint | null | undefined): xdr.ScVal {
   return value == null ? xdr.ScVal.scvVoid() : u64(value);
 }
 
+/**
+ * `Option<BytesN<32>>`: `null`/`undefined` becomes void; otherwise 32 raw bytes, given as a
+ * `Uint8Array` or a 64-character hex string.
+ */
+export function optionBytes32(
+  value: Uint8Array | string | null | undefined,
+  field = "bytes32 value",
+): xdr.ScVal {
+  if (value == null) return xdr.ScVal.scvVoid();
+  let bytes: Buffer;
+  if (typeof value === "string") {
+    if (!/^(?:[0-9a-fA-F]{2}){32}$/.test(value)) {
+      throw new ValidationError(`${field} must be 32 bytes, given as 64 hex characters.`);
+    }
+    bytes = Buffer.from(value, "hex");
+  } else {
+    bytes = Buffer.from(value);
+  }
+  if (bytes.length !== 32) {
+    throw new ValidationError(`${field} must be exactly 32 bytes, got ${bytes.length}.`);
+  }
+  return xdr.ScVal.scvBytes(bytes);
+}
+
 export function vec(values: xdr.ScVal[]): xdr.ScVal {
   return xdr.ScVal.scvVec(values);
 }
