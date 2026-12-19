@@ -1,5 +1,5 @@
 // @vitest-environment jsdom
-import { cleanup, render, screen } from "@testing-library/react";
+import { cleanup, fireEvent, render, screen, within } from "@testing-library/react";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 
 import { StreamCard } from "../src/components/StreamCard";
@@ -14,10 +14,11 @@ let walletAddress: string | null = RECIPIENT;
 let card: { data: Record<string, unknown> | null; loadError: unknown; isLoading: boolean };
 let tokenMetadataState: Record<string, unknown> = { status: "idle" };
 
-vi.mock("@sororail/sdk", () => {
+vi.mock("@sororail/sdk", async (importOriginal) => {
+  const actual = await importOriginal<typeof import("@sororail/sdk")>();
   class StreamClient {}
   class SigningError extends Error {}
-  return { StreamClient, SigningError };
+  return { ...actual, StreamClient, SigningError };
 });
 
 vi.mock("@/lib/wallet", () => ({
@@ -138,58 +139,57 @@ describe("StreamCard (#439)", () => {
     };
     render(<StreamCard position={position} />);
     expect(screen.getAllByText("USDC").length).toBeGreaterThan(0);
-    expect(screen.getByText("1.500000")).toBeInTheDocument();
+    expect(screen.getByText("1.5")).toBeInTheDocument();
   });
 
   it("validates top-up amount input before enabling confirm (#598)", () => {
+    walletAddress = SENDER;
     render(<StreamCard position={position} />);
     const topUpButton = screen.getByRole("button", { name: "Top up" });
-    topUpButton.click();
+    fireEvent.click(topUpButton);
 
-    const amountInput = screen.getByPlaceholderText("e.g. 10") as HTMLInputElement;
+    const dialog = screen.getByRole("dialog", { name: "Top up this stream" });
+    const amountInput = within(dialog).getByPlaceholderText("e.g. 10") as HTMLInputElement;
     expect(amountInput).toBeInTheDocument();
 
-    const confirmButton = screen.getByRole("button", { name: "Top up" });
+    const confirmButton = within(dialog).getByRole("button", { name: "Top up" });
 
     // Empty input should disable confirm
     expect(amountInput.value).toBe("");
     expect(confirmButton).toBeDisabled();
 
     // Invalid input should show error
-    amountInput.value = "not a number";
-    amountInput.dispatchEvent(new Event("change", { bubbles: true }));
+    fireEvent.change(amountInput, { target: { value: "not a number" } });
     expect(screen.getByText("Please enter a valid number")).toBeInTheDocument();
     expect(confirmButton).toBeDisabled();
 
     // Negative input should show error
-    amountInput.value = "-10";
-    amountInput.dispatchEvent(new Event("change", { bubbles: true }));
+    fireEvent.change(amountInput, { target: { value: "-10" } });
     expect(screen.getByText("Amount must be positive")).toBeInTheDocument();
     expect(confirmButton).toBeDisabled();
 
     // Valid input should enable confirm
-    amountInput.value = "10.0000001";
-    amountInput.dispatchEvent(new Event("change", { bubbles: true }));
+    fireEvent.change(amountInput, { target: { value: "10.0000001" } });
     expect(screen.queryByText(/Please enter|must be positive/)).not.toBeInTheDocument();
     expect(confirmButton).not.toBeDisabled();
   });
 
   it("handles large and small top-up amounts with precision (#598)", () => {
+    walletAddress = SENDER;
     render(<StreamCard position={position} />);
     const topUpButton = screen.getByRole("button", { name: "Top up" });
-    topUpButton.click();
+    fireEvent.click(topUpButton);
 
-    const amountInput = screen.getByPlaceholderText("e.g. 10") as HTMLInputElement;
+    const dialog = screen.getByRole("dialog", { name: "Top up this stream" });
+    const amountInput = within(dialog).getByPlaceholderText("e.g. 10") as HTMLInputElement;
 
     // Test 7-decimal precision
-    amountInput.value = "0.0000001";
-    amountInput.dispatchEvent(new Event("change", { bubbles: true }));
-    const confirmButton = screen.getByRole("button", { name: "Top up" });
+    fireEvent.change(amountInput, { target: { value: "0.0000001" } });
+    const confirmButton = within(dialog).getByRole("button", { name: "Top up" });
     expect(confirmButton).not.toBeDisabled();
 
     // Test large amount
-    amountInput.value = "1000000";
-    amountInput.dispatchEvent(new Event("change", { bubbles: true }));
+    fireEvent.change(amountInput, { target: { value: "1000000" } });
     expect(confirmButton).not.toBeDisabled();
   });
 });
