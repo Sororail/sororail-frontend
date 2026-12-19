@@ -235,7 +235,11 @@ describe("PositionBackup (#297)", () => {
       clickedDownload = this.download;
     });
 
-    render(<PositionBackup />);
+    render(
+      <ToastProvider>
+        <PositionBackup />
+      </ToastProvider>,
+    );
 
     const exportButton = screen.getByRole("button", { name: "Export as JSON" });
     await user.click(exportButton);
@@ -257,7 +261,11 @@ describe("PositionBackup (#297)", () => {
   });
 
   it("shows an error message when a bad file is imported", async () => {
-    render(<PositionBackup />);
+    render(
+      <ToastProvider>
+        <PositionBackup />
+      </ToastProvider>,
+    );
 
     const fileInput = screen.getByLabelText("Import positions backup file");
 
@@ -278,7 +286,7 @@ describe("PositionBackup (#297)", () => {
     fireEvent.change(fileInput, { target: { files: [notArrayFile] } });
 
     await waitFor(() => {
-      expect(screen.getByText("Expected a JSON array of positions.")).toBeInTheDocument();
+      expect(screen.getByText("This backup has no valid version number.")).toBeInTheDocument();
     });
 
     // 3. Array but contains no valid position objects
@@ -383,7 +391,7 @@ describe("PositionHeader (#296)", () => {
     await user.click(undoButton);
 
     expect(restorePosition).toHaveBeenCalledWith(TEST_POSITION);
-    expect(screen.queryByRole("status")).not.toBeInTheDocument();
+    expect(screen.queryByText(/Stopped tracking/)).not.toBeInTheDocument();
     expect(screen.getByText("Engineering Payroll")).toBeInTheDocument();
   });
 
@@ -402,7 +410,7 @@ describe("PositionHeader (#296)", () => {
       vi.advanceTimersByTime(6000);
     });
 
-    expect(screen.queryByRole("status")).not.toBeInTheDocument();
+    expect(screen.queryByText(/Stopped tracking/)).not.toBeInTheDocument();
   });
 
   it("falls back to the contract ID when label is empty or blank", () => {
