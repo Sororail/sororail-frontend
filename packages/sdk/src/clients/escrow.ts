@@ -12,10 +12,15 @@ import {
   asVoid,
   i128,
   optionAddress,
+  optionBytes32,
+  optionU64,
   u32,
   u64,
 } from '../utils/scval.js';
 import { BaseClient, type PreparedCall } from './base.js';
+
+/** The contract rejects an arbiter fee above 10% with `InvalidBasisPoints`. */
+const MAX_ARBITER_FEE_BPS = 1_000;
 
 const stateNames = Object.entries(EscrowState).reduce<Record<number, EscrowStateName>>(
   (acc, [name, code]) => {
@@ -85,6 +90,13 @@ export class EscrowClient extends BaseClient {
    * whose funds `fund` will later pull.
    *
    * `deadline` is a ledger timestamp in seconds and must be in the future.
+   *
+   * The contract takes nine arguments; the last three are optional here and
+   * default to "none" / zero: `disputeTimeout` (seconds after a dispute before
+   * either party may call `resolveTimeout`; needs an `arbiter` and must be
+   * above zero), `reference` (a 32-byte off-chain reference, as a
+   * `Uint8Array` or 64 hex characters) and `arbiterFeeBps` (the arbiter's cut
+   * of a resolved split, 0-1000 basis points).
    */
   init(args: {
     depositor: string;
@@ -94,8 +106,33 @@ export class EscrowClient extends BaseClient {
     token: string;
     amount: bigint;
     deadline: bigint;
+    /** Optional. Seconds after a dispute before `resolveTimeout` unlocks. Requires `arbiter`; must be positive. */
+    disputeTimeout?: bigint | null;
+    /** Optional. A 32-byte reference, as a `Uint8Array` or 64 hex characters. */
+    reference?: Uint8Array | string | null;
+    /** Optional. The arbiter's fee in basis points, 0-1000. Defaults to 0. */
+    arbiterFeeBps?: number;
   }): Promise<PreparedCall<void>> {
     requirePositive(args.amount, 'escrow amount');
+    const disputeTimeout = args.disputeTimeout ?? null;
+    const arbiterFeeBps = args.arbiterFeeBps ?? 0;
+    if (disputeTimeout !== null) {
+      if (disputeTimeout <= 0n) {
+        throw new ValidationError('disputeTimeout must be greater than zero.');
+      }
+      if (args.arbiter == null) {
+        throw new ValidationError('disputeTimeout requires an arbiter.');
+      }
+    }
+    if (
+      !Number.isInteger(arbiterFeeBps) ||
+      arbiterFeeBps < 0 ||
+      arbiterFeeBps > MAX_ARBITER_FEE_BPS
+    ) {
+      throw new ValidationError(
+        `arbiterFeeBps must be a whole number from 0 to ${MAX_ARBITER_FEE_BPS}, got ${arbiterFeeBps}.`
+      );
+    }
     return this.prepare(
       'init',
       [
@@ -105,6 +142,9 @@ export class EscrowClient extends BaseClient {
         addr(args.token),
         i128(args.amount),
         u64(args.deadline),
+        optionU64(disputeTimeout),
+        optionBytes32(args.reference, 'reference'),
+        u32(arbiterFeeBps),
       ],
       asVoid
     );

@@ -303,3 +303,87 @@ describe('EscrowClient.extendDeadline', () => {
     expect(scValToNative(invocation.args[0]!)).toBe(newDeadline);
   });
 });
+
+describe('EscrowClient.init', () => {
+  const base = {
+    depositor: PAYER,
+    beneficiary: PAYEE,
+    arbiter: ARBITER,
+    token: TOKEN,
+    amount: 5_000n,
+    deadline: DEADLINE,
+  };
+  const REFERENCE = 'ab'.repeat(32);
+
+  beforeEach(() => {
+    mockRpc();
+  });
+  afterEach(() => {
+    vi.restoreAllMocks();
+  });
+
+  it('encodes all nine arguments in contract order', async () => {
+    const call = await new EscrowClient(clientOptions).init({
+      ...base,
+      disputeTimeout: 86_400n,
+      reference: REFERENCE,
+      arbiterFeeBps: 250,
+    });
+
+    const invocation = contractInvocation(call);
+    expect(invocation.functionName.toString()).toBe('init');
+    expect(invocation.args).toHaveLength(9);
+    const [depositor, beneficiary, arbiter, token, amount, deadline, timeout, reference, fee] =
+      invocation.args;
+    expect(Address.fromScVal(depositor!).toString()).toBe(PAYER);
+    expect(Address.fromScVal(beneficiary!).toString()).toBe(PAYEE);
+    expect(Address.fromScVal(arbiter!).toString()).toBe(ARBITER);
+    expect(Address.fromScVal(token!).toString()).toBe(TOKEN);
+    expect(scValToNative(amount!)).toBe(5_000n);
+    expect(scValToNative(deadline!)).toBe(DEADLINE);
+    expect(scValToNative(timeout!)).toBe(86_400n);
+    expect(Buffer.from(scValToNative(reference!) as Uint8Array).toString('hex')).toBe(REFERENCE);
+    expect(scValToNative(fee!)).toBe(250);
+  });
+
+  it('defaults the new arguments to none, none and zero', async () => {
+    const call = await new EscrowClient(clientOptions).init({ ...base, arbiter: null });
+
+    const { args } = contractInvocation(call);
+    expect(args).toHaveLength(9);
+    expect(scValToNative(args[2]!)).toBeNull();
+    expect(scValToNative(args[6]!)).toBeNull();
+    expect(scValToNative(args[7]!)).toBeNull();
+    expect(scValToNative(args[8]!)).toBe(0);
+  });
+
+  it('rejects a disputeTimeout without an arbiter', () => {
+    expect(() =>
+      new EscrowClient(clientOptions).init({ ...base, arbiter: null, disputeTimeout: 60n })
+    ).toThrow(/requires an arbiter/);
+  });
+
+  it('rejects a zero disputeTimeout', () => {
+    expect(() => new EscrowClient(clientOptions).init({ ...base, disputeTimeout: 0n })).toThrow(
+      /greater than zero/
+    );
+  });
+
+  it.each([1_001, -1, 2.5])('rejects an arbiterFeeBps of %s', (arbiterFeeBps) => {
+    expect(() => new EscrowClient(clientOptions).init({ ...base, arbiterFeeBps })).toThrow(
+      ValidationError
+    );
+  });
+
+  it('accepts the 1000 bps fee ceiling', async () => {
+    await expect(
+      new EscrowClient(clientOptions).init({ ...base, arbiterFeeBps: 1_000 })
+    ).resolves.toBeDefined();
+  });
+
+  it('rejects a reference that is not 32 bytes', () => {
+    expect(() => new EscrowClient(clientOptions).init({ ...base, reference: 'abcd' })).toThrow(
+      /32 bytes/
+    );
+  });
+});

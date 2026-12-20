@@ -183,6 +183,12 @@ export declare abstract class BaseClient {
   /** The deployed contract address this client talks to. */
   get contractId(): string;
   /**
+   * Returns the client's `publicKey`, or throws a {@link ValidationError} when
+   * it is missing. Methods that put the caller's address into a call use this
+   * instead of a non-null assertion, so the failure names the cause.
+   */
+  protected requirePublicKey(): string;
+  /**
    * Clears the account sequence number cache. Call after a failed transaction
    * submission to avoid reusing a stale sequence number.
    */
@@ -368,6 +374,13 @@ export declare class EscrowClient extends BaseClient {
    * whose funds `fund` will later pull.
    *
    * `deadline` is a ledger timestamp in seconds and must be in the future.
+   *
+   * The contract takes nine arguments; the last three are optional here and
+   * default to "none" / zero: `disputeTimeout` (seconds after a dispute before
+   * either party may call `resolveTimeout`; needs an `arbiter` and must be
+   * above zero), `reference` (a 32-byte off-chain reference, as a
+   * `Uint8Array` or 64 hex characters) and `arbiterFeeBps` (the arbiter's cut
+   * of a resolved split, 0-1000 basis points).
    */
   init(args: {
     depositor: string;
@@ -377,6 +390,12 @@ export declare class EscrowClient extends BaseClient {
     token: string;
     amount: bigint;
     deadline: bigint;
+    /** Optional. Seconds after a dispute before `resolveTimeout` unlocks. Requires `arbiter`; must be positive. */
+    disputeTimeout?: bigint | null;
+    /** Optional. A 32-byte reference, as a `Uint8Array` or 64 hex characters. */
+    reference?: Uint8Array | string | null;
+    /** Optional. The arbiter's fee in basis points, 0-1000. Defaults to 0. */
+    arbiterFeeBps?: number;
   }): Promise<PreparedCall<void>>;
   /** Pulls the agreed amount from the depositor into the contract. */
   fund(): Promise<PreparedCall<void>>;
@@ -1819,6 +1838,14 @@ export declare function optionAddress(value: string | null | undefined): xdr.ScV
 export declare function optionI128(value: bigint | null | undefined): xdr.ScVal;
 export declare function optionU32(value: number | null | undefined): xdr.ScVal;
 export declare function optionU64(value: bigint | null | undefined): xdr.ScVal;
+/**
+ * `Option<BytesN<32>>`: `null`/`undefined` becomes void; otherwise 32 raw bytes, given as a
+ * `Uint8Array` or a 64-character hex string.
+ */
+export declare function optionBytes32(
+  value: Uint8Array | string | null | undefined,
+  field?: string
+): xdr.ScVal;
 export declare function vec(values: xdr.ScVal[]): xdr.ScVal;
 /** Parsers for what `scValToNative` hands back. */
 export declare function asBigInt(value: unknown, field: string): bigint;
