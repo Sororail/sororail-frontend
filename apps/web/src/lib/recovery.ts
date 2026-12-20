@@ -31,8 +31,7 @@ export const RECOVERY: Record<ErrorCodeName, string> = {
     'This can only be done before the deadline, and it has passed. If funds are still held, ask the arbiter or the other party how to proceed.',
   InsufficientBalance: 'Add funds to the wallet, or lower the amount, and try again.',
   InvalidDuration: 'Enter a duration longer than zero.',
-  IdenticalParties:
-    'The two parties must be different addresses. Use a different account for one of them and try again.',
+  IdenticalParties: 'Choose a different account for one of the parties, then try again.',
 
   // ----- escrow -----
   EscrowNotFundable:
@@ -46,15 +45,15 @@ export const RECOVERY: Record<ErrorCodeName, string> = {
     'Only a disputed escrow can be resolved. Ask either party to dispute it first.',
   EscrowAlreadyDisputed: 'The arbiter now decides. Ask the arbiter to resolve the split.',
   EscrowNotCancellable:
-    'Only an escrow that has not been funded can be cancelled. Once funds are held, release, refund or dispute it instead.',
+    'Cancel the escrow before funding it. Once funded, it can only be released, refunded, or resolved.',
   EscrowArbiterNotNeutral:
-    'The arbiter must be a third party, not the depositor or the beneficiary. Choose a different arbiter and create the escrow again.',
+    'Choose an arbiter that is not the depositor or the beneficiary, and deploy the escrow again.',
   EscrowNoDisputeTimeout:
-    'This escrow has no dispute timeout, so it cannot be settled that way. Ask the arbiter to resolve the dispute.',
+    'This escrow has no dispute timeout. Ask the arbiter to resolve the dispute, or wait for them to act.',
   EscrowDisputeTimeoutNotReached:
-    'The dispute timeout has not passed yet. Wait until it has, or ask the arbiter to resolve the dispute.',
+    'Wait until the dispute timeout passes, or ask the arbiter to resolve the dispute now.',
   EscrowBalanceMismatch:
-    'The escrow did not receive the full amount. Check the token transfer, then fund it again with the exact amount.',
+    'Fund the escrow again with the exact agreed amount and check the token transfer.',
 
   // ----- stream -----
   StreamNotFound: 'Check the contract address, and that a stream was created on this instance.',
@@ -77,9 +76,9 @@ export const RECOVERY: Record<ErrorCodeName, string> = {
   VestingCliffAfterEnd: 'Choose a cliff that falls on or before the end of the schedule.',
   VestingNothingToClaim: 'Everything vested so far has been claimed. Check back as more vests.',
   VestingScheduleOverflow:
-    'The start date plus the duration is too far in the future. Use an earlier start or a shorter duration.',
+    'Use an earlier start date or a shorter duration, then create the grant again.',
   VestingTooManyCheckpoints:
-    'This schedule would have too many unlock points. Use fewer, longer periods.',
+    'Use fewer unlock checkpoints or longer periods, then create the grant again.',
 
   // ----- recurring -----
   RecurringNotFound:
@@ -89,16 +88,16 @@ export const RECOVERY: Record<ErrorCodeName, string> = {
     'The period has not elapsed yet. Try again once enough time has passed.',
   RecurringExhausted:
     'The subscription has taken every charge it was authorized for. Authorize a new one to continue.',
-  RecurringPaused: 'This subscription is paused. Resume it before charging.',
-  RecurringNotPaused: 'This subscription is not paused, so there is nothing to resume.',
+  RecurringPaused: 'Resume this subscription from the payer wallet before charging it.',
+  RecurringNotPaused: 'This subscription is not paused. No action is needed to resume it.',
   RecurringInsufficientAllowance:
-    "The payer's token allowance to this contract is below the charge amount. Ask the payer to raise the allowance, then try again.",
+    'Ask the payer to approve a larger token allowance for this contract, then try the charge again.',
 
   // ----- batch_payout -----
   BatchEmpty: 'Add at least one recipient and try again.',
-  BatchRecipientIsContract:
-    'Only regular accounts can be paid here, and one recipient is a contract address. Remove it or pay it from a regular account.',
   BatchTooLarge: 'Split the payroll into smaller batches and try again.',
+  BatchRecipientIsContract:
+    'Remove contract addresses from the payment list. Only regular accounts can be paid in a batch.',
 };
 
 /** The recovery step for an error, or `null` when it is not a contract failure. */
