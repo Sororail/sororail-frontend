@@ -96,7 +96,7 @@ describe('streams page withdraw amount validation', () => {
     expect(withdrawButton).toBeDisabled();
     expect(withdrawButton).toHaveAttribute('aria-disabled', 'true');
 
-    await user.click(withdrawButton, { skipPointerEventsCheck: true });
+    await user.click(withdrawButton);
 
     expect(withdraw).not.toHaveBeenCalled();
     expect(screen.queryByRole('dialog')).not.toBeInTheDocument();
@@ -112,7 +112,7 @@ describe('streams page withdraw amount validation', () => {
     expect(withdrawButton).toBeDisabled();
     expect(screen.getByText('Only the recipient can withdraw from a stream.')).toBeInTheDocument();
 
-    await userEvent.setup().click(withdrawButton, { skipPointerEventsCheck: true });
+    await userEvent.setup().click(withdrawButton);
     expect(withdraw).not.toHaveBeenCalled();
   });
 });

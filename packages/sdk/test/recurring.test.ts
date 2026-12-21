@@ -20,6 +20,12 @@ import {
   simulation,
 } from './helpers/rpc.js';
 
+const readOnlyOptions = {
+  contractId: clientOptions.contractId,
+  rpcUrl: clientOptions.rpcUrl,
+  networkPassphrase: clientOptions.networkPassphrase,
+};
+
 const authorization = {
   payer: PAYER,
   payee: PAYEE,
@@ -506,7 +512,7 @@ describe('RecurringClient.cancel', () => {
   });
 
   it('rejects a missing caller before fetching an account or constructing a transaction', async () => {
-    const client = new RecurringClient({ ...clientOptions, publicKey: undefined });
+    const client = new RecurringClient(readOnlyOptions);
 
     // Address encoding can reject synchronously, before prepare() returns
     // a Promise. This wrapper verifies both synchronous and async failures.

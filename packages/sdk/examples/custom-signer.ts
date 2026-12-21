@@ -8,8 +8,7 @@
  * Issue #389
  */
 
-import { Networks } from "@stellar/stellar-sdk";
-import { type Signer, SigningError } from "../src/signers/index.js";
+import { type Signer, SigningError } from '../src/signers/index.js';
 
 // ─── Example 1: AWS KMS signer stub ──────────────────────────────────────────
 // In production you would call the real KMS SDK; the stub below shows the shape.
@@ -39,29 +38,26 @@ class KmsSigner implements Signer {
    */
   constructor(client: KmsClient, keyId: string, publicKey: string) {
     this.#client = client;
-    this.#keyId  = keyId;
+    this.#keyId = keyId;
     this.publicKey = publicKey;
   }
 
-  async signTransaction(
-    xdr: string,
-    _options: { networkPassphrase: string },
-  ): Promise<string> {
+  async signTransaction(xdr: string, _options: { networkPassphrase: string }): Promise<string> {
     // 1. Decode the XDR envelope to raw bytes for KMS.
-    const payload = Buffer.from(xdr, "base64");
+    const payload = Buffer.from(xdr, 'base64');
 
     let sig: Buffer;
     try {
       sig = await this.#client.sign(this.#keyId, payload);
     } catch (cause) {
-      throw new SigningError("KMS refused to sign the transaction.", { cause });
+      throw new SigningError('KMS refused to sign the transaction.', { cause });
     }
 
     // 2. Re-encode.  In a real implementation you would decode the XDR with
     //    @stellar/stellar-base, attach the DER→raw-decoded signature to the
     //    TransactionEnvelope, then return tx.toXDR("base64").
     //    For this example we return the KMS response directly to show the shape.
-    return sig.toString("base64");
+    return sig.toString('base64');
   }
 }
 
@@ -80,30 +76,25 @@ interface LedgerTransport {
 class LedgerSigner implements Signer {
   readonly publicKey: string;
   readonly #transport: LedgerTransport;
-  readonly #bip32Path: string;
 
-  constructor(transport: LedgerTransport, publicKey: string, bip32Path = "44'/148'/0'") {
+  constructor(transport: LedgerTransport, publicKey: string) {
     this.#transport = transport;
-    this.publicKey  = publicKey;
-    this.#bip32Path = bip32Path;
+    this.publicKey = publicKey;
   }
 
-  async signTransaction(
-    xdr: string,
-    _options: { networkPassphrase: string },
-  ): Promise<string> {
-    const txBytes = Buffer.from(xdr, "base64");
+  async signTransaction(xdr: string, _options: { networkPassphrase: string }): Promise<string> {
+    const txBytes = Buffer.from(xdr, 'base64');
     let response: Buffer;
     try {
       // 0xe0 / 0x02 are the Stellar Ledger app APDU codes.
       response = await this.#transport.send(0xe0, 0x02, 0x00, 0x00, txBytes);
     } catch (cause) {
       throw new SigningError(
-        "Ledger did not sign the transaction. Check the device and confirm the prompt.",
-        { cause },
+        'Ledger did not sign the transaction. Check the device and confirm the prompt.',
+        { cause }
       );
     }
-    return response.toString("base64");
+    return response.toString('base64');
   }
 }
 
@@ -114,31 +105,33 @@ class LedgerSigner implements Signer {
 const _kmsAssert: Signer = new KmsSigner(
   // minimal stub — only the shape matters for the type check
   {
-    async sign(_keyId: string, _payload: Buffer) { return Buffer.alloc(0); },
-    async getPublicKey(_keyId: string) { return { publicKey: Buffer.alloc(0) }; },
+    async sign(_keyId: string, _payload: Buffer) {
+      return Buffer.alloc(0);
+    },
+    async getPublicKey(_keyId: string) {
+      return { publicKey: Buffer.alloc(0) };
+    },
   },
-  "arn:aws:kms:us-east-1:123456789012:key/example",
-  "GABC1234EXAMPLESTELLARADDRESSXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXX",
+  'arn:aws:kms:us-east-1:123456789012:key/example',
+  'GABC1234EXAMPLESTELLARADDRESSXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXX'
 );
 void _kmsAssert;
 
 const _ledgerAssert: Signer = new LedgerSigner(
   {
-    async send() { return Buffer.alloc(0); },
+    async send() {
+      return Buffer.alloc(0);
+    },
   },
-  "GABC1234EXAMPLESTELLARADDRESSXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXX",
+  'GABC1234EXAMPLESTELLARADDRESSXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXX'
 );
 void _ledgerAssert;
 
 // ─── Entry point (skipped by typecheck:examples, used by integration runner) ──
 
 export async function run(): Promise<void> {
-  console.log(
-    "custom-signer.ts: type-check only — no live keys wired in this example.",
-  );
-  console.log("KMS signer public key    :", _kmsAssert.publicKey);
-  console.log("Ledger signer public key :", _ledgerAssert.publicKey);
-  console.log(
-    "\nSee packages/sdk/docs/custom-signer.md for the full integration guide.",
-  );
+  console.log('custom-signer.ts: type-check only — no live keys wired in this example.');
+  console.log('KMS signer public key    :', _kmsAssert.publicKey);
+  console.log('Ledger signer public key :', _ledgerAssert.publicKey);
+  console.log('\nSee packages/sdk/docs/custom-signer.md for the full integration guide.');
 }

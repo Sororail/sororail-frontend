@@ -5,3 +5,7 @@ coverage
 node_modules
 pnpm-lock.yaml
 *.md
+# Compiler output checked byte-for-byte by api:check
+packages/sdk/api-surface.snapshot.d.ts
+apps/docs/public/api/
+**/.astro/

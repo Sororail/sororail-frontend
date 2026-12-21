@@ -56,6 +56,7 @@ export const RECOVERY: Record<ErrorCodeName, string> = {
     'Fund the escrow again with the exact agreed amount and check the token transfer.',
 
   // ----- stream -----
+  StreamNotMultipleOfRate: 'Choose a top-up amount divisible by the rate per second.',
   StreamNotFound: 'Check the contract address, and that a stream was created on this instance.',
   StreamCancelled:
     'A cancelled stream cannot be changed or withdrawn from. Create a new stream to keep paying.',
@@ -81,6 +82,7 @@ export const RECOVERY: Record<ErrorCodeName, string> = {
     'Use fewer unlock checkpoints or longer periods, then create the grant again.',
 
   // ----- recurring -----
+  RecurringExpired: 'Ask the payer to authorize a new recurring payment.',
   RecurringNotFound:
     'Check the contract address, and that a subscription was authorized on this instance.',
   RecurringCancelled: 'This subscription is over. Authorize a new one to resume charging.',

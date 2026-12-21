@@ -132,7 +132,7 @@ export function StreamCard({
       call = await client.extend(ts);
       successText = 'Stream end date extended.';
     }
-    const sent = await trackSubmit(successText, () => call.signAndSend(signer));
+    const sent = await trackSubmit<{ hash: string }>(successText, () => call.signAndSend(signer));
     setDone({ text: successText, hash: sent.hash });
     setPending(null);
     setTopUpAmount('');

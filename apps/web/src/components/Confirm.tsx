@@ -48,7 +48,7 @@ export function Confirm({
    * The estimated network fee (#399). When given, a fee line is always shown,
    * so it reads "Estimating…" first and never shifts the layout on load.
    */
-  fee?: NetworkFeeState;
+  fee?: NetworkFeeState | undefined;
   danger?: boolean;
   busy?: boolean;
   /** Keeps the confirm button off while the dialog's own input is not valid (the stream top-up amount, #598). */
