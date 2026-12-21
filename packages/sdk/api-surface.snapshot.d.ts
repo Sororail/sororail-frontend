@@ -225,8 +225,8 @@ export declare abstract class BaseClient {
 }
 
 // ---- src/clients/batchPayout.d.ts ----
-import type { EqualSplitReceipt, MultiTokenPayment, Payment, Receipt, WeightedShare } from "../types/index.js";
-import { BaseClient, type PreparedCall } from "./base.js";
+import type { EqualSplitReceipt, MultiTokenPayment, Payment, Receipt, WeightedShare } from '../types/index.js';
+import { BaseClient, type PreparedCall } from './base.js';
 /**
  * Batch payout: one transaction, many recipients.
  *
@@ -545,8 +545,8 @@ export declare class RecurringClient extends BaseClient {
 }
 
 // ---- src/clients/stream.d.ts ----
-import type { Stream } from "../types/index.js";
-import { BaseClient, type PreparedCall } from "./base.js";
+import type { Stream } from '../types/index.js';
+import { BaseClient, type PreparedCall } from './base.js';
 /**
  * Stream: continuous per-second transfer from sender to recipient.
  *
@@ -644,8 +644,8 @@ export declare class StreamClient extends BaseClient {
 }
 
 // ---- src/clients/vesting.d.ts ----
-import type { Checkpoint, Grant } from "../types/index.js";
-import { BaseClient, type PreparedCall } from "./base.js";
+import type { Checkpoint, Grant } from '../types/index.js';
+import { BaseClient, type PreparedCall } from './base.js';
 /**
  * Vesting: scheduled release against a schedule, with a cliff.
  *
@@ -715,7 +715,7 @@ export declare class VestingClient extends BaseClient {
 }
 
 // ---- src/config.d.ts ----
-import { Networks } from "@stellar/stellar-sdk";
+import { Networks } from '@stellar/stellar-sdk';
 /** Shared defaults for the testnet-only examples and reference app. */
 export declare const TESTNET_DEFAULTS: {
     readonly rpcUrl: "https://soroban-testnet.stellar.org";
