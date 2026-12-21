@@ -31,7 +31,7 @@ export interface PendingTransactionOptions {
   /** The transaction hash, once the caller knows it. */
   hash?: string | undefined;
   /** Milliseconds before a still-pending run becomes `timeout`. */
-  timeoutMs?: number;
+  timeoutMs?: number | undefined;
 }
 
 export interface PendingTransactionState {
