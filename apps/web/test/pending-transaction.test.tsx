@@ -29,7 +29,7 @@ describe("usePendingTransaction (#398)", () => {
 
   it("moves to success with the hash once the transaction resolves", () => {
     const { result, rerender } = renderHook(
-      ({ pending, hash }: { pending: boolean; hash?: string }) => usePendingTransaction({ pending, hash }),
+      ({ pending, hash }: { pending: boolean; hash?: string | undefined }) => usePendingTransaction({ pending, hash }),
       { initialProps: { pending: true, hash: undefined as string | undefined } },
     );
 
@@ -49,7 +49,7 @@ describe("usePendingTransaction (#398)", () => {
 
   it("moves to timeout and stays there until the transaction resolves", () => {
     const { result, rerender } = renderHook(
-      ({ pending, hash }: { pending: boolean; hash?: string }) => usePendingTransaction({ pending, hash }),
+      ({ pending, hash }: { pending: boolean; hash?: string | undefined }) => usePendingTransaction({ pending, hash }),
       { initialProps: { pending: true, hash: undefined as string | undefined } },
     );
 
@@ -81,7 +81,7 @@ describe("usePendingTransaction (#398)", () => {
 
   it("hides for the current run when dismissed, and shows again on the next run", () => {
     const { result, rerender } = renderHook(
-      ({ pending, hash }: { pending: boolean; hash?: string }) => usePendingTransaction({ pending, hash }),
+      ({ pending, hash }: { pending: boolean; hash?: string | undefined }) => usePendingTransaction({ pending, hash }),
       { initialProps: { pending: true, hash: undefined as string | undefined } },
     );
     act(() => {

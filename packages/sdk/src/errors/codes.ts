@@ -53,6 +53,7 @@ export const ErrorCode = {
   StreamNotCancellable: 42,
   StreamInsufficientAccrued: 43,
   StreamNotExtendable: 44,
+  StreamNotMultipleOfRate: 45,
 
   // ----- vesting: 60–79 -----
   VestingNotFound: 60,
@@ -72,6 +73,7 @@ export const ErrorCode = {
   RecurringPaused: 84,
   RecurringNotPaused: 85,
   RecurringInsufficientAllowance: 86,
+  RecurringExpired: 87,
 
   // ----- batch_payout: 100–119 -----
   BatchEmpty: 100,
@@ -134,6 +136,7 @@ export const errorMessages: Record<ErrorCodeName, string> = {
   EscrowBalanceMismatch:
     "The escrow did not receive the full amount. Check the token transfer and fund it again with the exact amount.",
 
+  StreamNotMultipleOfRate: "The top-up must be a multiple of the stream rate.",
   StreamNotFound: "No stream was found.",
   StreamCancelled: "This stream has been cancelled and can no longer be changed.",
   StreamNotCancellable: "This stream was created as non-cancellable.",
@@ -151,6 +154,7 @@ export const errorMessages: Record<ErrorCodeName, string> = {
     "The start date plus the duration is too far in the future for the contract to represent. Use an earlier start or a shorter duration.",
   VestingTooManyCheckpoints: "This schedule would have too many unlock points. Use fewer, longer periods.",
 
+  RecurringExpired: "The recurring authorization has expired.",
   RecurringNotFound: "No recurring authorization was found.",
   RecurringCancelled: "This subscription has been cancelled.",
   RecurringPeriodNotElapsed:

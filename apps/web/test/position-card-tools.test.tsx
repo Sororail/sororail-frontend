@@ -47,7 +47,7 @@ describe("PositionDetails (#425)", () => {
   });
 
   it("copies the JSON to the clipboard", async () => {
-    const { writeText } = navigator.clipboard as { writeText: ReturnType<typeof vi.fn> };
+    const { writeText } = navigator.clipboard;
     render(<PositionDetails kind="escrow" data={structs.escrow} />);
     await act(async () => {
       fireEvent.click(screen.getByRole("button", { name: "Copy JSON" }));

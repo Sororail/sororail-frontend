@@ -108,7 +108,7 @@ export function parseCsv(text: string, decimals?: number): ParsedLine[] {
     .filter(({ raw }) => raw.length > 0 && !raw.startsWith("#"));
   // A header row is not a recipient. Only the first row can be one.
   const body =
-    rows.length > 0 && isHeaderRow(splitRow(rows[0].raw)) ? rows.slice(1) : rows;
+    rows[0] && isHeaderRow(splitRow(rows[0].raw)) ? rows.slice(1) : rows;
   return body
     .map(({ raw, index }): ParsedLine => {
       const parts = splitRow(raw);

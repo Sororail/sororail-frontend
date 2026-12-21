@@ -311,7 +311,7 @@ describe('PositionBackup (#297)', () => {
     const errorFile = new File(['some-content'], 'error.json', { type: 'application/json' });
     const originalReadAsText = FileReader.prototype.readAsText;
     FileReader.prototype.readAsText = function () {
-      setTimeout(() => this.onerror?.(new ProgressEvent('error')), 0);
+      setTimeout(() => this.dispatchEvent(new ProgressEvent('error')), 0);
     };
 
     fireEvent.change(fileInput, { target: { files: [errorFile] } });

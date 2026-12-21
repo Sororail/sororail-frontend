@@ -1,5 +1,5 @@
 import { expect, type Page } from "@playwright/test";
-import { Address, xdr } from "@stellar/stellar-sdk";
+import { Address, TransactionBuilder, xdr } from "@stellar/stellar-sdk";
 
 /**
  * Shared wallet and RPC stubs for end-to-end flows that submit transactions.
@@ -32,12 +32,16 @@ export interface Invocation {
 
 /** Reads the single contract call out of a base64 transaction envelope. */
 export function decodeInvocation(envelope: string): Invocation {
-  const tx = xdr.TransactionEnvelope.fromXDR(envelope, "base64").v1().tx();
-  const call = tx.operations()[0]!.body().invokeHostFunctionOp().hostFunction().invokeContract();
+  const tx = TransactionBuilder.fromXDR(envelope, TESTNET_PASSPHRASE);
+  const op = tx.operations[0];
+  if (op?.type !== 'invokeHostFunction' || op.func.type !== 'hostFunctionTypeInvokeContract') {
+    throw new Error('Expected a contract invocation.');
+  }
+  const call = op.func.invokeContract;
   return {
-    contract: Address.fromScAddress(call.contractAddress()).toString(),
-    fn: call.functionName().toString(),
-    args: call.args(),
+    contract: Address.fromScAddress(call.contractAddress).toString(),
+    fn: call.functionName.toString(),
+    args: call.args,
   };
 }
 

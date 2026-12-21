@@ -127,15 +127,15 @@ export function formatAmount(
  * the comma is a grouping separator so `"1,234"` → `"1234"`; in `de-DE` the
  * comma is the decimal separator so `"1,234"` → `"1.234"`.
  *
- * Space-like separators (regular space, non-breaking space ` `, narrow
- * no-break space ` `) are all accepted when the locale uses any of them
- * as the grouping character — so `"1 234,5"` and `"1 234,5"` are
+ * Space-like separators (regular space, non-breaking space `\u00a0`, narrow
+ * no-break space `\u202f`) are all accepted when the locale uses any of them
+ * as the grouping character — so `"1 234,5"` and `"1\u202f234,5"` are
  * equivalent for `fr-FR`.
  *
  * @param input  - User-typed string, e.g. `"1.234,5"` for de-DE
  * @param locale - BCP-47 locale tag, defaults to `"en-US"`
  * @returns A strict decimal string ready for {@link toStroops}
- * @throws {ValidationError} When the input cannot be parsed as a number in the given locale
+ * @throws {ValidationError} When the locale is unsupported or the amount cannot be parsed
  *
  * @example
  * parseAmountInput("1,234.50", "en-US") // → "1234.50"
@@ -146,6 +146,9 @@ export function parseAmountInput(input: string, locale = "en-US"): string {
   let groupSep: string;
   let decimalSep: string;
   try {
+    if (Intl.NumberFormat.supportedLocalesOf(locale).length === 0) {
+      throw new RangeError('Unsupported locale');
+    }
     const parts = new Intl.NumberFormat(locale).formatToParts(1_234_567.89);
     groupSep = parts.find((p) => p.type === "group")?.value ?? "";
     decimalSep = parts.find((p) => p.type === "decimal")?.value ?? ".";
@@ -160,11 +163,11 @@ export function parseAmountInput(input: string, locale = "en-US"): string {
 
   // Strip grouping separators.  Space-like separators in the locale
   // (narrow no-break space, non-breaking space, regular space) are treated
-  // interchangeably so hand-typed spaces work even when Intl emits  .
+  // interchangeably so hand-typed spaces work even when Intl emits \u202f.
   let normalised = trimmed;
   if (groupSep) {
-    if (/[\s  ]/.test(groupSep)) {
-      normalised = normalised.replace(/[\s  ]/g, "");
+    if (/[\s\u00a0\u202f]/.test(groupSep)) {
+      normalised = normalised.replace(/[\s\u00a0\u202f]/g, "");
     } else {
       const escaped = groupSep.replace(/[.*+?^${}()|[\]\\]/g, "\\$&");
       normalised = normalised.replace(new RegExp(escaped, "g"), "");

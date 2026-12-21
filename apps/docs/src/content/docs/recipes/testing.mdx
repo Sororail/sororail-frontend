@@ -75,7 +75,7 @@ fake signer:
 
 ```ts
 // test/balance.test.ts
-import { afterEach, expect, it } from "vitest";
+import { afterEach, expect, it, vi } from "vitest";
 import { nativeToScVal } from "@stellar/stellar-sdk";
 import { StreamClient, KeypairSigner } from "@sororail/sdk";
 import { mockRpc } from "./fake-rpc";

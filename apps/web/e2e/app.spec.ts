@@ -1,5 +1,4 @@
 import { expect, test, type Page } from "@playwright/test";
-import path from "node:path";
 
 /**
  * End-to-end coverage of the reference app.

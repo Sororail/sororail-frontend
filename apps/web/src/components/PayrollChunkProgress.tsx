@@ -20,9 +20,9 @@ export interface ChunkStatus {
   count: number;
   state: ChunkState;
   /** Transaction hash once the batch is confirmed. */
-  hash?: string;
+  hash?: string | undefined;
   /** Why the batch failed, as shown to the operator. */
-  error?: string;
+  error?: string | undefined;
 }
 
 const LABEL: Record<ChunkState, string> = {

@@ -16,6 +16,13 @@ import {
   simulation,
 } from './helpers/rpc.js';
 
+const readOnlyOptions = {
+  contractId: clientOptions.contractId,
+  rpcUrl: clientOptions.rpcUrl,
+  networkPassphrase: clientOptions.networkPassphrase,
+};
+
+
 const AMOUNT = 9_007_199_254_740_993n;
 const DEADLINE = 1_900_000_000n;
 const DISPUTE_TIMEOUT = 1_900_086_400n;
@@ -60,7 +67,8 @@ describe('EscrowClient.refund', () => {
   it("encodes the caller's publicKey as an address argument", async () => {
     rpc.simulateTransaction.mockResolvedValue(simulation(xdr.ScVal.scvVoid()));
 
-    await new EscrowClient(clientOptions).refund();
+    const call = await new EscrowClient(clientOptions).refund();
+    await call.simulate();
 
     expect(rpc.simulateTransaction).toHaveBeenCalledTimes(1);
     const transaction = rpc.simulateTransaction.mock.calls[0]![0];
@@ -72,7 +80,7 @@ describe('EscrowClient.refund', () => {
   });
 
   it('rejects when publicKey is not set', async () => {
-    const client = new EscrowClient({ ...clientOptions, publicKey: undefined });
+    const client = new EscrowClient(readOnlyOptions);
     await expect(client.refund()).rejects.toThrow(ValidationError);
   });
 });
@@ -112,7 +120,7 @@ describe('EscrowClient.get', () => {
       fundedAt: null,
     });
 
-    expect(rpc.getAccount).toHaveBeenCalledWith(PAYER);
+    expect(rpc.getAccount).not.toHaveBeenCalled();
     expect(rpc.simulateTransaction).toHaveBeenCalledTimes(1);
     const transaction = rpc.simulateTransaction.mock.calls[0]![0];
     const invocation = contractInvocation(transaction);
@@ -248,7 +256,7 @@ describe('EscrowClient.cancel', () => {
   });
 
   it('rejects when publicKey is not set', async () => {
-    const client = new EscrowClient({ ...clientOptions, publicKey: undefined });
+    const client = new EscrowClient(readOnlyOptions);
     await expect(client.cancel()).rejects.toThrow(ValidationError);
   });
 });
@@ -278,7 +286,7 @@ describe('EscrowClient.resolveTimeout', () => {
   });
 
   it('rejects when no caller is given and publicKey is not set', () => {
-    const client = new EscrowClient({ ...clientOptions, publicKey: undefined });
+    const client = new EscrowClient(readOnlyOptions);
     expect(() => client.resolveTimeout()).toThrow(ValidationError);
     expect(() => client.resolveTimeout()).toThrow(/caller/);
   });

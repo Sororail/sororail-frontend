@@ -27,6 +27,8 @@ describe('the code table', () => {
     expect(ErrorCode.InvalidDuration).toBe(14);
     expect(ErrorCode.EscrowNotFundable).toBe(20);
     expect(ErrorCode.StreamNotFound).toBe(40);
+    expect(ErrorCode.StreamNotMultipleOfRate).toBe(45);
+    expect(ErrorCode.RecurringExpired).toBe(87);
     expect(ErrorCode.VestingNotFound).toBe(60);
     expect(ErrorCode.RecurringNotFound).toBe(80);
     expect(ErrorCode.BatchEmpty).toBe(100);

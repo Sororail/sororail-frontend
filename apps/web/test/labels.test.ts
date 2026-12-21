@@ -76,7 +76,7 @@ describe("labels are cleaned on add, rename and import (#444)", () => {
     const byId = Object.fromEntries(stored().map((p) => [p.contractId, p.label]));
     expect(Array.from(byId[ID]!)).toHaveLength(MAX_LABEL_LENGTH);
     expect(byId[ID]!.startsWith("Grant z")).toBe(true);
-    expect(byId[ID]).not.toMatch(/[\u0000-\u001f\u202e]/);
+    expect(byId[ID]).not.toMatch(/[\p{Cc}\u202e]/u);
     expect(byId[OTHER]).toBe(OTHER);
   });
 });

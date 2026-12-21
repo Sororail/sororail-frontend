@@ -7,7 +7,6 @@ import {
   removeCsvLines,
   splitCsvLine,
   splitPayrollPayments,
-  type ParsedLine,
 } from "../src/lib/payroll";
 
 const VALID_ADDR = "GBRPYHIL2CI3FNQ4BXLFMNDLFJUNPU2HY3ZMFSHONUCEOASW7QC7OX2H";

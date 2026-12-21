@@ -36,7 +36,8 @@ jobs:
             nextjs-${{ runner.os }}-${{ matrix.node-version }}-${{ hashFiles('pnpm-lock.yaml') }}-
       # @sororail/sdk only exposes its type declarations from dist/, built by
       # tsup, so apps/web can't typecheck against it until this runs first.
-      - run: pnpm build
+      # Astro requires Node 22.22+. The docs-links job builds and checks docs on .nvmrc.
+      - run: pnpm --filter @sororail/sdk --filter @sororail/web -r build
       # Budget for the client JS the reference app ships.
       - run: pnpm --filter @sororail/web bundle:check
       # Budget for the SDK's shipped ESM bundle. The tsup build enforces this
@@ -49,7 +50,7 @@ jobs:
       # removed method cannot leave them silently rotting until the scheduled
       # integration run.
       - run: pnpm --filter @sororail/sdk typecheck:examples
-      - run: pnpm typecheck
+      - run: pnpm --filter @sororail/sdk --filter @sororail/web -r typecheck
       - run: pnpm lint
       - run: pnpm format:check
       # Dead code: unused files, exports and dependencies across the workspace. Pinned to major 5.
@@ -119,10 +120,11 @@ jobs:
   docs-links:
     name: docs links
     runs-on: ubuntu-latest
-    if: github.event_name != schedule
+    if: github.event_name != 'schedule'
     steps:
       - uses: actions/checkout@v4
       - uses: ./.github/actions/setup
+      - run: pnpm --filter @sororail/docs typecheck
       - run: pnpm --filter @sororail/docs build
       - name: Check links
         uses: lycheeverse/lychee-action@v2

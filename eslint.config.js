@@ -7,6 +7,10 @@ export default [
   js.configs.recommended,
   ...typescript.configs.recommended,
   {
+    files: ['**/scripts/*.mjs'],
+    languageOptions: { globals: { console: 'readonly', process: 'readonly', URL: 'readonly' } },
+  },
+  {
     files: ['**/*.{ts,tsx}'],
     plugins: {
       react: react,
@@ -25,6 +29,8 @@ export default [
   {
     ignores: [
       '**/dist/**',
+      '**/.astro/**',
+      '**/apps/docs/public/api/**',
       '**/build/**',
       '**/.next/**',
       '**/coverage/**',

@@ -21,12 +21,12 @@ export const DEFAULT_LOW_XLM_THRESHOLD = 2;
 export const DEFAULT_HORIZON_URL = "https://horizon-testnet.stellar.org";
 
 export interface EnvSource {
-  NEXT_PUBLIC_RPC_URL?: string;
-  NEXT_PUBLIC_TOKEN_ID?: string;
-  NEXT_PUBLIC_BATCH_PAYOUT_ID?: string;
-  NEXT_PUBLIC_EXPLORER_URL?: string;
-  NEXT_PUBLIC_LOW_XLM_THRESHOLD?: string;
-  NEXT_PUBLIC_HORIZON_URL?: string;
+  NEXT_PUBLIC_RPC_URL?: string | undefined;
+  NEXT_PUBLIC_TOKEN_ID?: string | undefined;
+  NEXT_PUBLIC_BATCH_PAYOUT_ID?: string | undefined;
+  NEXT_PUBLIC_EXPLORER_URL?: string | undefined;
+  NEXT_PUBLIC_LOW_XLM_THRESHOLD?: string | undefined;
+  NEXT_PUBLIC_HORIZON_URL?: string | undefined;
 }
 
 export interface AppEnv {

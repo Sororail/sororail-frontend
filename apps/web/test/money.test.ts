@@ -81,7 +81,8 @@ describe("Address component (#282)", () => {
     // shortAddress(FULL, 6) truncates with an ellipsis — the full string must
     // not appear in the aria-hidden visible span
     const ariaHiddenMatch = html.match(/aria-hidden="true"[^>]*>([^<]+)</);
-    if (ariaHiddenMatch) {
+    expect(ariaHiddenMatch?.[1]).toBeDefined();
+    if (ariaHiddenMatch?.[1] !== undefined) {
       expect(ariaHiddenMatch[1]).not.toBe(FULL);
       expect(ariaHiddenMatch[1].length).toBeLessThan(FULL.length);
     }

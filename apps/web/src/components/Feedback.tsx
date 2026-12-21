@@ -28,7 +28,7 @@ export function ErrorNotice({
   onRetry,
 }: {
   error: unknown;
-  onRetry?: () => void | Promise<void>;
+  onRetry?: (() => void | Promise<void>) | undefined;
 }) {
   // Every failed load and action in the app is shown here, so this is the one
   // place that reports them (#433). Once per distinct error, not per render.

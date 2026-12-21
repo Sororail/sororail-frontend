@@ -4,7 +4,6 @@ import {
   EscrowClient,
   SigningError,
   isTerminalEscrowState,
-  type Escrow,
 } from "@sororail/sdk";
 import { useEffect, useState } from "react";
 
@@ -19,7 +18,6 @@ import {
   usePositionPolling,
   usePositions,
 } from "@/components/PositionRegistry";
-import { PositionCardState } from "@/components/PositionCardState";
 import { PositionDetails, PositionRefresh } from "@/components/PositionCardTools";
 import { PositionFilter, usePositionFilter } from "@/components/PositionFilter";
 import { ActionRow } from "@/components/ReadOnly";

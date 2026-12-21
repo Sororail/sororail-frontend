@@ -37,7 +37,7 @@ function receiptValue(count: number, total: bigint): xdr.ScVal {
 }
 
 function scValType(val: xdr.ScVal): string {
-  return (val as any).type ?? (val as any).switch?.()?.name;
+  return val.type;
 }
 
 let rpc: ReturnType<typeof mockRpc>;
@@ -106,8 +106,7 @@ describe("BatchPayoutClient.execute — happy path", () => {
     const invocation = contractInvocation(call);
     expect(Address.fromScAddress(invocation.contractAddress).toString()).toBe(CONTRACT);
     expect(invocation.functionName.toString()).toBe("execute");
-    // Three args: funder (address), token (address), recipients (vec).
-    expect(invocation.args).toHaveLength(3);
+    expect(invocation.args).toHaveLength(5);
     expect(scValType(invocation.args[0]!)).toBe("scvAddress");
     expect(scValType(invocation.args[1]!)).toBe("scvAddress");
     expect(scValType(invocation.args[2]!)).toBe("scvVec");
@@ -274,8 +273,7 @@ describe("BatchPayoutClient.executeEqual — guards and execution", () => {
     });
     const invocation = contractInvocation(call);
     expect(invocation.functionName.toString()).toBe("execute_equal");
-    // Four args: funder (addr), token (addr), recipients (vec), amount (i128).
-    expect(invocation.args).toHaveLength(4);
+    expect(invocation.args).toHaveLength(6);
     expect(scValType(invocation.args[0]!)).toBe("scvAddress");
     expect(scValType(invocation.args[1]!)).toBe("scvAddress");
     expect(scValType(invocation.args[2]!)).toBe("scvVec");

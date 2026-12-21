@@ -2,11 +2,11 @@ import type { PendingTransactionStatus } from "@/hooks/usePendingTransaction";
 
 interface PendingTransactionBannerProps {
   status: PendingTransactionStatus;
-  hash?: string;
+  hash?: string | undefined;
   elapsedSeconds: number;
   onDismiss: () => void;
   /** Called when the user clicks "Check again" in the timeout state (#629). */
-  onCheckAgain?: () => void;
+  onCheckAgain?: (() => void) | undefined;
 }
 
 /** `m:ss`, or `h:mm:ss` past an hour. */

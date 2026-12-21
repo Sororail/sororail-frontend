@@ -29,9 +29,7 @@ describe('recoveryFor', () => {
   });
 
   it('returns recovery text for all known error codes', () => {
-    const knownCodes = (Object.keys(ErrorCode) as ErrorCodeName[]).filter(
-      (code) => code !== 'Unknown'
-    );
+    const knownCodes = Object.keys(ErrorCode) as ErrorCodeName[];
     for (const code of knownCodes) {
       const error = contractError(code, `${code} error`);
       const result = recoveryFor(error);
@@ -43,9 +41,7 @@ describe('recoveryFor', () => {
 
 describe('RECOVERY completeness', () => {
   it('has recovery hints for every ErrorCodeName except Unknown', () => {
-    const expectedCodes = (Object.keys(ErrorCode) as ErrorCodeName[]).filter(
-      (code) => code !== 'Unknown'
-    );
+    const expectedCodes = Object.keys(ErrorCode) as ErrorCodeName[];
     const actualCodes = Object.keys(RECOVERY) as ErrorCodeName[];
 
     expect(actualCodes.sort()).toEqual(expectedCodes.sort());

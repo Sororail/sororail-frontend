@@ -8,7 +8,6 @@
  * Issue #389
  */
 
-import { Networks } from "@stellar/stellar-sdk";
 import { type Signer, SigningError } from "../src/signers/index.js";
 
 // ─── Example 1: AWS KMS signer stub ──────────────────────────────────────────
@@ -80,12 +79,10 @@ interface LedgerTransport {
 class LedgerSigner implements Signer {
   readonly publicKey: string;
   readonly #transport: LedgerTransport;
-  readonly #bip32Path: string;
 
-  constructor(transport: LedgerTransport, publicKey: string, bip32Path = "44'/148'/0'") {
+  constructor(transport: LedgerTransport, publicKey: string) {
     this.#transport = transport;
     this.publicKey  = publicKey;
-    this.#bip32Path = bip32Path;
   }
 
   async signTransaction(

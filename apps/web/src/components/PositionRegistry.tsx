@@ -2,7 +2,6 @@
 
 import { useEffect, useRef, useState, useSyncExternalStore } from "react";
 
-import { ContractLink } from "@/components/ContractLink";
 import { Address } from "@/components/Money";
 import { useToast } from "@/hooks/useToast";
 import {
@@ -118,7 +117,7 @@ export function AddPositionForm({
   kind: PositionKind;
   noun: string;
   /** Pre-fills the contract address field, e.g. from a deep-link `?add=` param. */
-  initialContractId?: string;
+  initialContractId?: string | undefined;
 }) {
   const [contractId, setContractId] = useState(initialContractId ?? "");
   const [label, setLabel] = useState("");

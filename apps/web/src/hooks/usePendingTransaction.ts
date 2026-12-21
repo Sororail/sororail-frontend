@@ -23,7 +23,7 @@ export interface PendingTransactionOptions {
   /** True from the moment a transaction is signed until it is confirmed or fails. */
   pending: boolean;
   /** The transaction hash, once the caller knows it. */
-  hash?: string;
+  hash?: string | undefined;
   /** Milliseconds before a still-pending run becomes `timeout`. */
   timeoutMs?: number;
 }

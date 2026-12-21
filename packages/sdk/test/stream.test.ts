@@ -107,7 +107,7 @@ describe("StreamClient.get — parseStream field mapping", () => {
 
     await new StreamClient(clientOptions).get();
 
-    expect(rpc.getAccount).toHaveBeenCalledWith(PAYER);
+    expect(rpc.getAccount).not.toHaveBeenCalled();
     expect(rpc.simulateTransaction).toHaveBeenCalledTimes(1);
     const transaction = rpc.simulateTransaction.mock.calls[0]![0];
     const invocation = contractInvocation(transaction);
@@ -144,7 +144,7 @@ describe("StreamClient.remaining", () => {
 
     expect(result).toBe(amount);
     expect(typeof result).toBe("bigint");
-    expect(rpc.getAccount).toHaveBeenCalledWith(PAYER);
+    expect(rpc.getAccount).not.toHaveBeenCalled();
     expect(rpc.simulateTransaction).toHaveBeenCalledTimes(1);
   });
 
@@ -176,10 +176,14 @@ describe("StreamClient.remaining", () => {
 // ---------------------------------------------------------------------------
 
 function scValType(val: xdr.ScVal): string {
-  return (val as any).type ?? (val as any).switch?.()?.name;
+  return val.type;
 }
 
 describe("StreamClient.withdrawTo", () => {
+  let rpc: ReturnType<typeof mockRpc>;
+  beforeEach(() => { rpc = mockRpc(); });
+  afterEach(() => { vi.restoreAllMocks(); });
+
   it("rejects a non-positive amount before RPC", () => {
     expect(() => new StreamClient(clientOptions).withdrawTo(PAYEE, 0n)).toThrow(ValidationError);
     expect(rpc.simulateTransaction).not.toHaveBeenCalled();
@@ -197,6 +201,10 @@ describe("StreamClient.withdrawTo", () => {
 });
 
 describe("StreamClient.topUpFrom", () => {
+  let rpc: ReturnType<typeof mockRpc>;
+  beforeEach(() => { rpc = mockRpc(); });
+  afterEach(() => { vi.restoreAllMocks(); });
+
   it("rejects a non-positive amount before RPC", () => {
     expect(() => new StreamClient(clientOptions).topUpFrom(PAYER, 0n)).toThrow(ValidationError);
     expect(rpc.simulateTransaction).not.toHaveBeenCalled();

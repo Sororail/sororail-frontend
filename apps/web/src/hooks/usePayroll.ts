@@ -323,6 +323,7 @@ export function usePayroll() {
         setReceipt({
           count: receipts.reduce((count, res) => count + res.count, 0),
           total: receipts.reduce((sum, res) => sum + res.total, 0n),
+          memo: null,
         });
       }
     } catch (error) {

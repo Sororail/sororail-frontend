@@ -341,7 +341,7 @@ function Field({
   onChange: (value: string) => void;
   required?: boolean;
   inputMode?: "numeric";
-  error?: string | null;
+  error?: string | null | undefined;
 }) {
   const inputId = id ?? label.toLowerCase().replace(/[^a-z0-9]+/g, "-");
   return (

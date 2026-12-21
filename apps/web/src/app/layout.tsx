@@ -4,7 +4,6 @@ import type { ReactNode } from "react";
 import { GeistSans } from "geist/font/sans";
 
 import { Nav } from "@/components/Nav";
-import { ThemeToggle } from "@/components/ThemeToggle";
 import { NetworkGuard } from "@/components/NetworkGuard";
 import { SessionActivityPanel } from "@/components/SessionActivityPanel";
 import { ToastProvider } from "@/components/ToastProvider";
